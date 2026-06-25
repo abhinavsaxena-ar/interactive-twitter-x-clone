@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-display), 'Space Grotesk Fallback';
+  --font-sans: var(--font-body), 'Inter Fallback';
+  --font-mono: var(--font-body), 'Inter Fallback';
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-like: var(--like);
+  --color-repost: var(--repost);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+:root {
+  color-scheme: light;
+  --background: oklch(0.97 0.018 90);
+  --foreground: oklch(0.2 0.02 60);
+  --card: oklch(0.995 0.004 90);
+  --card-foreground: oklch(0.2 0.02 60);
+  --popover: oklch(0.995 0.004 90);
+  --popover-foreground: oklch(0.2 0.02 60);
+  --primary: oklch(0.58 0.21 252);
+  --primary-foreground: oklch(0.99 0.01 250);
+  --secondary: oklch(0.93 0.025 88);
+  --secondary-foreground: oklch(0.25 0.02 60);
+  --muted: oklch(0.93 0.02 88);
+  --muted-foreground: oklch(0.5 0.02 65);
+  --accent: oklch(0.72 0.18 38);
+  --accent-foreground: oklch(0.99 0.01 60);
+  --destructive: oklch(0.6 0.23 25);
+  --like: oklch(0.62 0.23 18);
+  --repost: oklch(0.62 0.16 155);
+  --border: oklch(0.2 0.02 60);
+  --input: oklch(0.88 0.02 85);
+  --ring: oklch(0.58 0.21 252);
+  --radius: 1rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.18 0.02 265);
+  --foreground: oklch(0.96 0.01 90);
+  --card: oklch(0.23 0.025 265);
+  --card-foreground: oklch(0.96 0.01 90);
+  --popover: oklch(0.23 0.025 265);
+  --popover-foreground: oklch(0.96 0.01 90);
+  --primary: oklch(0.65 0.2 252);
+  --primary-foreground: oklch(0.15 0.02 260);
+  --secondary: oklch(0.3 0.03 265);
+  --secondary-foreground: oklch(0.96 0.01 90);
+  --muted: oklch(0.3 0.03 265);
+  --muted-foreground: oklch(0.7 0.02 265);
+  --accent: oklch(0.72 0.18 38);
+  --accent-foreground: oklch(0.15 0.02 60);
+  --destructive: oklch(0.65 0.22 25);
+  --like: oklch(0.65 0.23 18);
+  --repost: oklch(0.68 0.16 155);
+  --border: oklch(0.96 0.01 90);
+  --input: oklch(0.35 0.03 265);
+  --ring: oklch(0.65 0.2 252);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+  /* Bold neo-brutalist hard shadow */
+  .shadow-pop {
+    box-shadow: 4px 4px 0 0 var(--foreground);
+  }
+  .shadow-pop-sm {
+    box-shadow: 2px 2px 0 0 var(--foreground);
+  }
+  .shadow-pop-lg {
+    box-shadow: 6px 6px 0 0 var(--foreground);
+  }
+  .hover-pop {
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .hover-pop:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--foreground);
+  }
+  .hover-pop:active {
+    transform: translate(0, 0);
+    box-shadow: 2px 2px 0 0 var(--foreground);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-pop-in {
+  animation: pop-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes heart-burst {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-heart {
+  animation: heart-burst 0.35s ease;
+}
