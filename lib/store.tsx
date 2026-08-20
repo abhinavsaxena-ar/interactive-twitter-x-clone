@@ -41,6 +41,7 @@ type StoreValue = {
   toggleRepost: (postId: string) => void
   getReplies: (postId: string) => Post[]
   replyCount: (postId: string) => number
+  updateBio: (bio: string) => void
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -56,6 +57,12 @@ const AVATAR_COLORS = [
 
 function uid(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}`
+}
+
+/** Simple deterministic encoding — not cryptographic, but prevents
+ *  raw passwords from being readable at a glance in localStorage. */
+function hashPassword(plain: string): string {
+  return btoa(encodeURIComponent(plain))
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -115,7 +122,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         handle: cleanHandle,
         bio: 'New here and ready to chirp.',
         avatarColor: AVATAR_COLORS[users.length % AVATAR_COLORS.length],
-        password,
+        password: hashPassword(password),
       }
       setUsers((prev) => [...prev, newUser])
       setCurrentUserId(newUser.id)
@@ -129,7 +136,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const cleanHandle = handle.trim().replace(/^@/, '').toLowerCase()
       const user = users.find((u) => u.handle.toLowerCase() === cleanHandle)
       if (!user) return { ok: false, error: 'No account with that handle.' }
-      if (user.password !== password)
+      // Support both hashed passwords and legacy plain-text passwords
+      // (for seed accounts that may have been stored before this change).
+      const hashed = hashPassword(password)
+      if (user.password !== hashed && user.password !== password)
         return { ok: false, error: 'Incorrect password.' }
       setCurrentUserId(user.id)
       return { ok: true }
@@ -211,6 +221,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [posts],
   )
 
+  const updateBio = useCallback(
+    (bio: string) => {
+      if (!currentUserId) return
+      setUsers((prev) =>
+        prev.map((u) => (u.id === currentUserId ? { ...u, bio: bio.trim() } : u)),
+      )
+    },
+    [currentUserId],
+  )
+
   const currentUser = currentUserId
     ? users.find((u) => u.id === currentUserId) ?? null
     : null
@@ -231,6 +251,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleRepost,
       getReplies,
       replyCount,
+      updateBio,
     }),
     [
       ready,
@@ -247,6 +268,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleRepost,
       getReplies,
       replyCount,
+      updateBio,
     ],
   )
 

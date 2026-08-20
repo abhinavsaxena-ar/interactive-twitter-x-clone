@@ -12,12 +12,12 @@ export function ViewHeader({
   subtitle?: string
   back?: boolean
 }) {
-  const { navigate } = useNav()
+  const { goBack, canGoBack, navigate } = useNav()
   return (
     <div className="sticky top-0 z-20 flex items-center gap-3 border-b-2 border-foreground bg-background/85 px-4 py-3 backdrop-blur-md">
       {back && (
         <button
-          onClick={() => navigate({ name: 'home' })}
+          onClick={() => (canGoBack ? goBack() : navigate({ name: 'home' }))}
           className="hover-pop rounded-full border-2 border-foreground bg-card p-2"
           aria-label="Back"
         >

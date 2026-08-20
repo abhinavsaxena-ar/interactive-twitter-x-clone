@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Home, Search, User, Feather, Plus } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { Home, Search, User, ArrowUp, Plus } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { NavContext, type View } from '@/lib/nav'
 import { Sidebar } from './sidebar'
@@ -17,14 +17,29 @@ export function AppShell() {
   const { currentUser } = useStore()
   const [view, setView] = useState<View>({ name: 'home' })
   const [composing, setComposing] = useState(false)
+  const historyRef = useRef<View[]>([])
 
   function navigate(next: View) {
+    historyRef.current = [...historyRef.current, view]
     setView(next)
     window.scrollTo({ top: 0 })
   }
 
+  function goBack() {
+    const prev = historyRef.current.pop()
+    if (prev) {
+      setView(prev)
+      window.scrollTo({ top: 0 })
+    } else {
+      setView({ name: 'home' })
+      window.scrollTo({ top: 0 })
+    }
+  }
+
+  const canGoBack = historyRef.current.length > 0
+
   return (
-    <NavContext.Provider value={{ view, navigate }}>
+    <NavContext.Provider value={{ view, navigate, goBack, canGoBack }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-7xl">
         <Sidebar onCompose={() => setComposing(true)} />
 
@@ -72,7 +87,7 @@ export function AppShell() {
         />
         <MobileTab
           active={false}
-          icon={Feather}
+          icon={ArrowUp}
           label="Top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         />

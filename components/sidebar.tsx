@@ -1,6 +1,7 @@
 'use client'
 
-import { Feather, Home, Search, User, LogOut, PenLine } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Feather, Home, Search, User, LogOut, PenLine, Sun, Moon } from 'lucide-react'
 import { useStore } from '@/lib/store'
 import { useNav, type View } from '@/lib/nav'
 import { Avatar } from './avatar'
@@ -12,9 +13,34 @@ const navItems: { label: string; icon: typeof Home; match: View['name'] }[] = [
   { label: 'Profile', icon: User, match: 'profile' },
 ]
 
+function useTheme() {
+  const [dark, setDark] = useState(false)
+
+  useEffect(() => {
+    // Initialise from saved preference or system preference
+    const saved = localStorage.getItem('chirp.theme')
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const isDark = saved ? saved === 'dark' : prefersDark
+    setDark(isDark)
+    document.documentElement.classList.toggle('dark', isDark)
+  }, [])
+
+  function toggle() {
+    setDark((prev) => {
+      const next = !prev
+      document.documentElement.classList.toggle('dark', next)
+      localStorage.setItem('chirp.theme', next ? 'dark' : 'light')
+      return next
+    })
+  }
+
+  return { dark, toggle }
+}
+
 export function Sidebar({ onCompose }: { onCompose: () => void }) {
   const { currentUser, logout } = useStore()
   const { view, navigate } = useNav()
+  const { dark, toggle } = useTheme()
 
   function go(match: View['name']) {
     if (match === 'home') navigate({ name: 'home' })
@@ -68,6 +94,22 @@ export function Sidebar({ onCompose }: { onCompose: () => void }) {
       </button>
 
       <div className="mt-auto flex flex-col gap-2">
+        {/* Dark/Light mode toggle */}
+        <button
+          onClick={toggle}
+          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="flex items-center gap-4 rounded-full px-3 py-2.5 text-muted-foreground transition-colors hover:bg-muted xl:px-4"
+        >
+          {dark ? (
+            <Sun className="h-5 w-5 shrink-0" />
+          ) : (
+            <Moon className="h-5 w-5 shrink-0" />
+          )}
+          <span className="hidden text-sm font-semibold xl:inline">
+            {dark ? 'Light mode' : 'Dark mode'}
+          </span>
+        </button>
+
         {currentUser && (
           <button
             onClick={() =>

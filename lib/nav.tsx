@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useCallback, useRef } from 'react'
 
 export type View =
   | { name: 'home' }
@@ -11,6 +11,8 @@ export type View =
 type NavValue = {
   view: View
   navigate: (view: View) => void
+  goBack: () => void
+  canGoBack: boolean
 }
 
 export const NavContext = createContext<NavValue | null>(null)

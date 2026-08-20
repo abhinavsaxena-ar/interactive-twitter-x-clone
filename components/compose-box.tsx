@@ -14,6 +14,60 @@ const STOCK_IMAGES = [
   '/posts/setup.png',
 ]
 
+/** Circular SVG progress ring for the character counter */
+function CharRing({ length }: { length: number }) {
+  const radius = 10
+  const circumference = 2 * Math.PI * radius
+  const remaining = MAX - length
+  const pct = Math.min(length / MAX, 1)
+  const offset = circumference * (1 - pct)
+
+  const color =
+    remaining < 0
+      ? 'var(--color-destructive)'
+      : remaining <= 20
+        ? 'var(--color-accent)'
+        : 'var(--color-primary)'
+
+  if (length === 0) return null
+
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: 28, height: 28 }}>
+      <svg width="28" height="28" className="-rotate-90">
+        <circle
+          cx="14"
+          cy="14"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          className="text-muted/40"
+        />
+        <circle
+          cx="14"
+          cy="14"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth="2.5"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          style={{ transition: 'stroke-dashoffset 0.1s ease, stroke 0.1s ease' }}
+        />
+      </svg>
+      {remaining <= 20 && (
+        <span
+          className="absolute font-heading text-[9px] font-bold tabular-nums"
+          style={{ color }}
+        >
+          {remaining}
+        </span>
+      )}
+    </div>
+  )
+}
+
 export function ComposeBox({
   parentId = null,
   placeholder = "What's buzzing?",
@@ -65,7 +119,7 @@ export function ComposeBox({
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submit()
           }}
           placeholder={placeholder}
-          rows={parentId ? 2 : 2}
+          rows={parentId ? 2 : 3}
           className="w-full resize-none bg-transparent font-heading text-lg leading-relaxed outline-none placeholder:text-muted-foreground/70"
         />
 
@@ -128,20 +182,7 @@ export function ComposeBox({
           </div>
 
           <div className="flex items-center gap-3">
-            {text.length > 0 && (
-              <span
-                className={cn(
-                  'font-heading text-sm font-bold tabular-nums',
-                  remaining < 0
-                    ? 'text-destructive'
-                    : remaining <= 20
-                      ? 'text-accent'
-                      : 'text-muted-foreground',
-                )}
-              >
-                {remaining}
-              </span>
-            )}
+            <CharRing length={text.length} />
             <button
               type="button"
               onClick={submit}

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search, ArrowRight } from 'lucide-react'
 import { useNav } from '@/lib/nav'
 import { useStore } from '@/lib/store'
 import { trends } from '@/lib/seed'
@@ -12,22 +12,34 @@ export function RightRail() {
   const { users } = useStore()
   const [q, setQ] = useState('')
 
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault()
+    if (q.trim()) navigate({ name: 'explore', query: q.trim() })
+  }
+
   return (
     <aside className="hidden w-80 shrink-0 flex-col gap-4 px-4 py-4 lg:flex">
       <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          navigate({ name: 'explore', query: q })
-        }}
-        className="sticky top-4 flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2.5"
+        onSubmit={handleSearch}
+        className="sticky top-4 flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-4 py-2.5 focus-within:ring-2 focus-within:ring-ring"
       >
-        <Search className="h-5 w-5 text-muted-foreground" />
+        <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search Chirp"
+          aria-label="Search Chirp"
           className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
         />
+        {q.trim() && (
+          <button
+            type="submit"
+            aria-label="Submit search"
+            className="shrink-0 rounded-full p-1 text-primary transition-colors hover:bg-primary/10"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        )}
       </form>
 
       <div className="rounded-3xl border-2 border-foreground bg-card shadow-pop">
@@ -83,8 +95,7 @@ export function RightRail() {
       </div>
 
       <p className="px-2 text-xs text-muted-foreground">
-        Chirp is a demo built with v0. Posts and accounts live only in your
-        browser.
+        Chirp is a demo app. Posts and accounts live only in your browser.
       </p>
     </aside>
   )

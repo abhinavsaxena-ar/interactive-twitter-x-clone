@@ -9,7 +9,8 @@ export const seedUsers: User[] = [
     handle: 'abhi',
     bio: 'Frontend witch ✨ shipping pixels and chaos. she/her',
     avatarColor: 'oklch(0.58 0.21 252)',
-    password: '2334',
+    // Encoded with btoa(encodeURIComponent('2334')) — same as store hashPassword()
+    password: btoa(encodeURIComponent('2334')),
   },
   {
     id: 'u_max',

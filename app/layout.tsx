@@ -17,7 +17,18 @@ export const metadata: Metadata = {
   title: 'Chirp — say it louder',
   description:
     'A bold, playful place to post your thoughts, reply to friends, and explore what the world is buzzing about.',
-  generator: 'v0.app',
+  openGraph: {
+    title: 'Chirp — say it louder',
+    description:
+      'A bold, playful place to post your thoughts, reply to friends, and explore what the world is buzzing about.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Chirp — say it louder',
+    description:
+      'A bold, playful place to post your thoughts, reply to friends, and explore what the world is buzzing about.',
+  },
 }
 
 export const viewport: Viewport = {
